@@ -33,6 +33,33 @@ SKILL_ALIASES = {
     "flask": ["flask"]
 }
 
+SUGGESTIONS = {
+    "python": "Practice Python programming, functions and OOP concepts.",
+    "flask": "Learn Flask routing, templates and REST APIs.",
+    "react": "Learn React components, props, state and hooks.",
+    "django": "Learn Django models, views, templates and ORM.",
+    "javascript": "Practice JavaScript DOM manipulation and ES6.",
+    "html": "Learn semantic HTML5 and accessible forms.",
+    "css": "Practice CSS Flexbox, Grid and responsive design.",
+    "sql": "Practice SQL joins, queries and database design.",
+    "java": "Practice Java OOP, collections and exception handling.",
+    "machine learning": "Study supervised learning and basic ML algorithms.",
+    "excel": "Practice Excel formulas, charts and pivot tables.",
+    "php": "Learn PHP fundamentals and database connectivity.",
+    "mysql": "Practice MySQL queries and database management.",
+    "mongodb": "Learn MongoDB collections and CRUD operations.",
+    "node.js": "Learn Node.js and backend API development.",
+    "typescript": "Learn TypeScript types, interfaces and functions.",
+    "angular": "Learn Angular components, services and routing.",
+    "git": "Practice Git commits, branches and version control.",
+    "github": "Practice GitHub repositories and collaboration.",
+    "data analysis": "Practice data cleaning and data visualization.",
+    "power bi": "Learn Power BI dashboards and data modelling.",
+    "aws": "Learn AWS fundamentals and cloud deployment.",
+    "communication": "Practice professional communication skills.",
+    "problem solving": "Practice coding problems and logical reasoning."
+}
+
 
 def has_skill(text, skill):
 
