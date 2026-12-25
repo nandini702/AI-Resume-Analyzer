@@ -88,7 +88,6 @@ def home():
         job_text = request.form.get("job", "")
 
         resume_file = request.files.get("resume_file")
-
         if resume_file and resume_file.filename:
 
             if not resume_file.filename.lower().endswith(".pdf"):
@@ -98,15 +97,19 @@ def home():
                 try:
                     pdf_reader = PdfReader(BytesIO(resume_file.read()))
 
-                   resume_text = ""
+                    resume_text = ""
 
-for page in pdf_reader.pages:
-    page_text = page.extract_text()
+                    for page in pdf_reader.pages:
+                        page_text = page.extract_text()
 
-    if page_text:
-        resume_text += page_text + "\n"
+                        if page_text:
+                            resume_text += page_text + "\n"
 
-print("PDF TEXT EXTRACTED:", repr(resume_text[:500]))
+                    if not resume_text.strip():
+                        error = "No readable text found in PDF. Please paste resume text."
+
+                except Exception as e:
+                    error = f"Unable to read PDF: {str(e)}"
 
                 except Exception:
                     error = "Unable to read PDF. Please upload a valid text-based PDF."
