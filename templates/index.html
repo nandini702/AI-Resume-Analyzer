@@ -125,6 +125,22 @@
             background: #ffe7e7;
             color: #b42323;
         }
+        
+        .suggestions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .suggestion {
+            background: #fff;
+            border-left: 4px solid #5145cd;
+            padding: 14px;
+            border-radius: 8px;
+            line-height: 1.5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
 
         footer {
             text-align: center;
@@ -193,6 +209,21 @@
             {% else %}
                 <span>No missing skills found.</span>
             {% endfor %}
+        </div>
+
+        <h3>Resume Improvement Suggestions</h3>
+
+        <div class="suggestions">
+
+            {% for suggestion in suggestions %}
+                <div class="suggestion">
+                    <span>💡</span>
+                    {{ suggestion }}
+                </div>
+            {% else %}
+                <p>Great! No missing skills detected.</p>
+            {% endfor %}
+
         </div>
 
     </div>
