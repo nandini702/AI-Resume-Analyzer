@@ -98,10 +98,15 @@ def home():
                 try:
                     pdf_reader = PdfReader(BytesIO(resume_file.read()))
 
-                    resume_text = ""
+                   resume_text = ""
 
-                    for page in pdf_reader.pages:
-                        resume_text += page.extract_text() or ""
+for page in pdf_reader.pages:
+    page_text = page.extract_text()
+
+    if page_text:
+        resume_text += page_text + "\n"
+
+print("PDF TEXT EXTRACTED:", repr(resume_text[:500]))
 
                 except Exception:
                     error = "Unable to read PDF. Please upload a valid text-based PDF."
