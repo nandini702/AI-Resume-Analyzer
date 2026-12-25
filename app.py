@@ -168,6 +168,7 @@ def home():
         score=score,
         matched=matched,
         missing=missing,
+        suggestions=suggestions,
         error=error,
         resume_text=resume_text,
         job_text=job_text
