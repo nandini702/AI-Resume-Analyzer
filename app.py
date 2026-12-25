@@ -18,10 +18,38 @@ SKILLS = [
     "communication", "problem solving"
 ]
 
+# Common alternative names for skills
+SKILL_ALIASES = {
+    "javascript": ["javascript", "java script", "js"],
+    "react": ["react", "react.js", "reactjs"],
+    "node.js": ["node.js", "nodejs", "node js"],
+    "machine learning": ["machine learning", "ml"],
+    "c++": ["c++"],
+    "html": ["html", "html5"],
+    "css": ["css", "css3"],
+    "python": ["python", "python3"],
+    "sql": ["sql"],
+    "django": ["django"],
+    "flask": ["flask"]
+}
+
 
 def has_skill(text, skill):
-    pattern = r'(?<![a-z0-9])' + re.escape(skill) + r'(?![a-z0-9])'
-    return bool(re.search(pattern, text, re.IGNORECASE))
+
+    variations = SKILL_ALIASES.get(skill, [skill])
+
+    for variation in variations:
+
+        pattern = (
+            r'(?<![a-z0-9])'
+            + re.escape(variation)
+            + r'(?![a-z0-9])'
+        )
+
+        if re.search(pattern, text, re.IGNORECASE):
+            return True
+
+    return False
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -57,7 +85,10 @@ def home():
                     )
 
                     if not resume_text.strip():
-                        error = "No readable text found. Please upload a text-based PDF."
+                        error = (
+                            "No readable text found. "
+                            "Please upload a text-based PDF."
+                        )
 
                 except Exception:
                     error = "Unable to read PDF. Please upload a valid PDF."
@@ -90,9 +121,14 @@ def home():
                     if not has_skill(resume, skill)
                 ]
 
-                score = round(
-                    len(matched) / len(required) * 100
-                ) if required else 0
+                if required:
+
+                    score = round(
+                        len(matched) / len(required) * 100, 1
+                    )
+
+                else:
+                    score = 0
 
     return render_template(
         "index.html",
