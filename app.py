@@ -86,7 +86,7 @@ def home():
     matched = []
     missing = []
     error = ""
-
+    suggestions = []
     resume_text = ""
     job_text = ""
 
