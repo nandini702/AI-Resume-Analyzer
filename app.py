@@ -1,3 +1,4 @@
+
 import re
 from flask import Flask, render_template, request
 from PyPDF2 import PdfReader
@@ -6,7 +7,6 @@ from io import BytesIO
 app = Flask(__name__)
 
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
-
 
 SKILLS = [
     "python", "java", "c++", "html", "css",
@@ -17,6 +17,11 @@ SKILLS = [
     "data analysis", "power bi", "aws",
     "communication", "problem solving"
 ]
+
+
+def has_skill(text, skill):
+    pattern = r'(?<![a-z0-9])' + re.escape(skill) + r'(?![a-z0-9])'
+    return bool(re.search(pattern, text, re.IGNORECASE))
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -70,24 +75,19 @@ def home():
                 resume = resume_text.lower()
                 job = job_text.lower()
 
-                def has_skill(text, skill):
-    pattern = r'(?<![a-z0-9])' + re.escape(skill) + r'(?![a-z0-9])'
-    return bool(re.search(pattern, text, re.IGNORECASE))
+                required = [
+                    skill for skill in SKILLS
+                    if has_skill(job, skill)
+                ]
 
-
-required = [
-    skill for skill in SKILLS
-    if has_skill(job, skill)
-]
-
-matched = [
-    skill for skill in required
-    if has_skill(resume, skill)
-]
+                matched = [
+                    skill for skill in required
+                    if has_skill(resume, skill)
+                ]
 
                 missing = [
                     skill for skill in required
-                    if skill not in resume
+                    if not has_skill(resume, skill)
                 ]
 
                 score = round(
