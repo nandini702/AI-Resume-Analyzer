@@ -147,12 +147,12 @@ def home():
                     skill for skill in required
                     if not has_skill(resume, skill)
                 ]
-               suggestions = [
+                             suggestions = [
                     SUGGESTIONS.get(
-                       skill,
-                       f"Learn and practice {skill} with practical projects."
-                )
-               for skill in missing
+                        skill,
+                        f"Learn and practice {skill} with practical projects."
+                    )
+                    for skill in missing
                 ]
                 if required:
 
