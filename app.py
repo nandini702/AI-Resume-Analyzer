@@ -18,7 +18,6 @@ SKILLS = [
     "communication", "problem solving"
 ]
 
-# Common alternative names for skills
 SKILL_ALIASES = {
     "javascript": ["javascript", "java script", "js"],
     "react": ["react", "react.js", "reactjs"],
@@ -62,17 +61,10 @@ SUGGESTIONS = {
 
 
 def has_skill(text, skill):
+    aliases = SKILL_ALIASES.get(skill, [skill])
 
-    variations = SKILL_ALIASES.get(skill, [skill])
-
-    for variation in variations:
-
-        pattern = (
-            r'(?<![a-z0-9])'
-            + re.escape(variation)
-            + r'(?![a-z0-9])'
-        )
-
+    for alias in aliases:
+        pattern = r'(?<![a-z0-9])' + re.escape(alias) + r'(?![a-z0-9])'
         if re.search(pattern, text, re.IGNORECASE):
             return True
 
@@ -85,8 +77,8 @@ def home():
     score = None
     matched = []
     missing = []
-    error = ""
     suggestions = []
+    error = ""
     resume_text = ""
     job_text = ""
 
@@ -95,30 +87,24 @@ def home():
         resume_text = request.form.get("resume", "")
         job_text = request.form.get("job", "")
 
-        uploaded_file = request.files.get("resume_file")
+        resume_file = request.files.get("resume_file")
 
-        if uploaded_file and uploaded_file.filename:
+        if resume_file and resume_file.filename:
 
-            if not uploaded_file.filename.lower().endswith(".pdf"):
+            if not resume_file.filename.lower().endswith(".pdf"):
                 error = "Please upload a PDF file."
 
             else:
                 try:
-                    pdf = PdfReader(BytesIO(uploaded_file.read()))
+                    pdf_reader = PdfReader(BytesIO(resume_file.read()))
 
-                    resume_text = " ".join(
-                        page.extract_text() or ""
-                        for page in pdf.pages
-                    )
+                    resume_text = ""
 
-                    if not resume_text.strip():
-                        error = (
-                            "No readable text found. "
-                            "Please upload a text-based PDF."
-                        )
+                    for page in pdf_reader.pages:
+                        resume_text += page.extract_text() or ""
 
                 except Exception:
-                    error = "Unable to read PDF. Please upload a valid PDF."
+                    error = "Unable to read PDF. Please upload a valid text-based PDF."
 
         if not error:
 
@@ -147,19 +133,19 @@ def home():
                     skill for skill in required
                     if not has_skill(resume, skill)
                 ]
-                             suggestions = [
+
+                suggestions = [
                     SUGGESTIONS.get(
                         skill,
                         f"Learn and practice {skill} with practical projects."
                     )
                     for skill in missing
                 ]
-                if required:
 
+                if required:
                     score = round(
                         len(matched) / len(required) * 100, 1
                     )
-
                 else:
                     score = 0
 
@@ -176,4 +162,4 @@ def home():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()
