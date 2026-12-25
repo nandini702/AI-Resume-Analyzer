@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6ff;
+            color: #222;
+        }
+
+        header {
+            background: linear-gradient(135deg, #5145cd, #7965ed);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #5145cd;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 20px 0 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 130px;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 14px;
+            background: #f7f7ff;
+            border: 1px dashed #7965ed;
+            border-radius: 9px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 9px;
+            background: #5145cd;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #392eaa;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f0efff;
+            border-radius: 12px;
+        }
+
+        .score {
+            font-size: 38px;
+            color: #5145cd;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #d62828;
+            background: #fff0f0;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill {
+            background: #e1f7e9;
+            color: #18743a;
+            padding: 8px 12px;
+            border-radius: 20px;
+        }
+
+        .missing {
+            background: #ffe7e7;
+            color: #b42323;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI Resume Analyzer</h1>
+    <p>Analyze your resume and discover your job compatibility.</p>
+</header>
+
+<div class="container">
+
+    <h2>Analyze Your Resume</h2>
+    <p>Upload your resume or paste your resume text below.</p>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <label>Upload Resume (PDF)</label>
+        <input type="file" name="resume_file"
+               accept=".pdf,application/pdf">
+
+        <label>Or Paste Resume Text</label>
+        <textarea name="resume"
+            placeholder="Paste your resume here...">{{ resume_text }}</textarea>
+
+        <label>Job Description</label>
+        <textarea name="job" required
+            placeholder="Paste the job description here...">{{ job_text }}</textarea>
+
+        <button type="submit">Analyze My Resume</button>
+
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if score is not none %}
+
+    <div class="result">
+
+        <h2>Analysis Results</h2>
+
+        <div class="score">{{ score }}%</div>
+        <p>Resume and Job Match Score</p>
+
+        <h3>Matched Skills</h3>
+        <div class="skills">
+            {% for skill in matched %}
+                <span class="skill">{{ skill }}</span>
+            {% else %}
+                <span>No matched skills found.</span>
+            {% endfor %}
+        </div>
+
+        <h3>Missing Skills</h3>
+        <div class="skills">
+            {% for skill in missing %}
+                <span class="skill missing">{{ skill }}</span>
+            {% else %}
+                <span>No missing skills found.</span>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<footer>
+    AI Resume Analyzer | MCA Major Project
+</footer>
+
+</body>
+</html>
