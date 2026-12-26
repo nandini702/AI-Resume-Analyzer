@@ -1,15 +1,15 @@
 
 import re
+from io import BytesIO
+
 from flask import Flask, render_template, request
 import pymupdf
-from rapidocr_onnxruntime import RapidOCR
+import pytesseract
+from PIL import Image
 
 app = Flask(__name__)
 
-ocr_engine = RapidOCR()
-
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
-
 
 SKILLS = [
     "python", "java", "c++", "html", "css",
@@ -20,7 +20,6 @@ SKILLS = [
     "data analysis", "power bi", "aws",
     "communication", "problem solving"
 ]
-
 
 SKILL_ALIASES = {
     "javascript": ["javascript", "java script", "js"],
@@ -35,7 +34,6 @@ SKILL_ALIASES = {
     "django": ["django"],
     "flask": ["flask"]
 }
-
 
 SUGGESTIONS = {
     "python": "Practice Python basics, functions, OOP and build small projects.",
@@ -78,34 +76,37 @@ def has_skill(text, skill):
 
 
 def extract_pdf_text(pdf_bytes):
-    pdf_document = pymupdf.open(
-        stream=pdf_bytes,
-        filetype="pdf"
-    )
-
     resume_text = ""
 
-    for page in pdf_document:
-        page_text = page.get_text()
+    with pymupdf.open(
+        stream=pdf_bytes,
+        filetype="pdf"
+    ) as pdf_document:
 
-        if not page_text.strip():
-            pix = page.get_pixmap(
-                dpi=200,
-                alpha=False
-            )
+        for page in pdf_document:
+            page_text = page.get_text()
 
-            image_bytes = pix.tobytes("png")
-
-            ocr_result, _ = ocr_engine(image_bytes)
-
-            if ocr_result:
-                page_text = "\n".join(
-                    line[1] for line in ocr_result
+            # Use OCR only when the PDF page has no selectable text
+            if not page_text.strip():
+                pix = page.get_pixmap(
+                    dpi=120,
+                    alpha=False
                 )
 
-        resume_text += page_text + "\n"
+                image_bytes = pix.tobytes("png")
 
-    pdf_document.close()
+                with Image.open(BytesIO(image_bytes)) as image:
+                    page_text = pytesseract.image_to_string(
+                        image,
+                        lang="eng",
+                        config="--psm 6",
+                        timeout=20
+                    )
+
+                del pix
+                del image_bytes
+
+            resume_text += page_text + "\n"
 
     return resume_text
 
@@ -137,10 +138,13 @@ def home():
                 try:
                     pdf_bytes = resume_file.read()
 
-                    resume_text = extract_pdf_text(pdf_bytes)
+                    if not pdf_bytes:
+                        error = "The uploaded PDF is empty."
+                    else:
+                        resume_text = extract_pdf_text(pdf_bytes)
 
-                    if not resume_text.strip():
-                        error = "Could not extract text from PDF."
+                        if not resume_text.strip():
+                            error = "Could not extract text from PDF."
 
                 except Exception as e:
                     error = f"Unable to read PDF: {str(e)}"
