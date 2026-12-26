@@ -75,6 +75,7 @@ def has_skill(text, skill):
     return False
 
 
+
 def extract_pdf_text(pdf_bytes):
     resume_text = ""
 
@@ -86,10 +87,9 @@ def extract_pdf_text(pdf_bytes):
         for page in pdf_document:
             page_text = page.get_text()
 
-            # Use OCR only when the PDF page has no selectable text
             if not page_text.strip():
                 pix = page.get_pixmap(
-                    dpi=120,
+                    dpi=90,
                     alpha=False
                 )
 
@@ -100,7 +100,7 @@ def extract_pdf_text(pdf_bytes):
                         image,
                         lang="eng",
                         config="--psm 6",
-                        timeout=20
+                        timeout=60
                     )
 
                 del pix
@@ -109,6 +109,7 @@ def extract_pdf_text(pdf_bytes):
             resume_text += page_text + "\n"
 
     return resume_text
+
 
 
 @app.route("/", methods=["GET", "POST"])
