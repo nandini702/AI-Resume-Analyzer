@@ -88,27 +88,35 @@ def extract_pdf_text(pdf_bytes):
             page_text = page.get_text()
 
             if not page_text.strip():
+
+                # Render PDF page in low resolution and grayscale
                 pix = page.get_pixmap(
-                    dpi=90,
+                    dpi=72,
+                    colorspace=pymupdf.csGRAY,
                     alpha=False
                 )
 
                 image_bytes = pix.tobytes("png")
+                del pix
 
                 with Image.open(BytesIO(image_bytes)) as image:
+
+                    # Reduce image size to save memory
+                    image.thumbnail((1000, 1000))
+
                     page_text = pytesseract.image_to_string(
                         image,
                         lang="eng",
-                        config="--psm 6",
-                        timeout=60
+                        config="--oem 1 --psm 6",
+                        timeout=120
                     )
 
-                del pix
                 del image_bytes
 
             resume_text += page_text + "\n"
 
     return resume_text
+
 
 
 
