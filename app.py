@@ -1,12 +1,15 @@
 
 import re
 from flask import Flask, render_template, request
-from PyPDF2 import PdfReader
-from io import BytesIO
+import pymupdf
+from rapidocr_onnxruntime import RapidOCR
 
 app = Flask(__name__)
 
+ocr_engine = RapidOCR()
+
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
 
 SKILLS = [
     "python", "java", "c++", "html", "css",
@@ -17,6 +20,7 @@ SKILLS = [
     "data analysis", "power bi", "aws",
     "communication", "problem solving"
 ]
+
 
 SKILL_ALIASES = {
     "javascript": ["javascript", "java script", "js"],
@@ -32,31 +36,32 @@ SKILL_ALIASES = {
     "flask": ["flask"]
 }
 
+
 SUGGESTIONS = {
-    "python": "Practice Python programming, functions and OOP concepts.",
-    "flask": "Learn Flask routing, templates and REST APIs.",
+    "python": "Practice Python basics, functions, OOP and build small projects.",
+    "flask": "Learn Flask routing, templates, forms and database integration.",
     "react": "Learn React components, props, state and hooks.",
-    "django": "Learn Django models, views, templates and ORM.",
-    "javascript": "Practice JavaScript DOM manipulation and ES6.",
-    "html": "Learn semantic HTML5 and accessible forms.",
-    "css": "Practice CSS Flexbox, Grid and responsive design.",
-    "sql": "Practice SQL joins, queries and database design.",
-    "java": "Practice Java OOP, collections and exception handling.",
-    "machine learning": "Study supervised learning and basic ML algorithms.",
-    "excel": "Practice Excel formulas, charts and pivot tables.",
-    "php": "Learn PHP fundamentals and database connectivity.",
-    "mysql": "Practice MySQL queries and database management.",
-    "mongodb": "Learn MongoDB collections and CRUD operations.",
-    "node.js": "Learn Node.js and backend API development.",
+    "django": "Learn Django models, views, templates and authentication.",
+    "javascript": "Practice JavaScript functions, DOM manipulation and events.",
+    "html": "Learn semantic HTML, forms, tables and page structure.",
+    "css": "Practice CSS layouts, Flexbox, Grid and responsive design.",
+    "sql": "Practice SQL queries, joins, grouping and subqueries.",
+    "java": "Learn Java OOP, collections and exception handling.",
+    "machine learning": "Study ML algorithms and build practical ML projects.",
+    "excel": "Practice formulas, charts, pivot tables and data cleaning.",
+    "php": "Learn PHP syntax, forms and database connectivity.",
+    "mysql": "Practice MySQL queries, joins and database management.",
+    "mongodb": "Learn MongoDB documents, collections and CRUD operations.",
+    "node.js": "Practice Node.js, Express and REST APIs.",
     "typescript": "Learn TypeScript types, interfaces and functions.",
-    "angular": "Learn Angular components, services and routing.",
-    "git": "Practice Git commits, branches and version control.",
-    "github": "Practice GitHub repositories and collaboration.",
-    "data analysis": "Practice data cleaning and data visualization.",
-    "power bi": "Learn Power BI dashboards and data modelling.",
-    "aws": "Learn AWS fundamentals and cloud deployment.",
-    "communication": "Practice professional communication skills.",
-    "problem solving": "Practice coding problems and logical reasoning."
+    "angular": "Practice Angular components, services and routing.",
+    "git": "Learn Git commits, branches, merge and version control.",
+    "github": "Practice GitHub repositories, pull requests and collaboration.",
+    "data analysis": "Practice data cleaning, analysis and visualization.",
+    "power bi": "Learn dashboards, data modeling and DAX basics.",
+    "aws": "Study AWS cloud fundamentals and core services.",
+    "communication": "Improve communication through presentations and group discussions.",
+    "problem solving": "Practice coding problems and logical reasoning regularly."
 }
 
 
@@ -65,10 +70,44 @@ def has_skill(text, skill):
 
     for alias in aliases:
         pattern = r'(?<![a-z0-9])' + re.escape(alias) + r'(?![a-z0-9])'
+
         if re.search(pattern, text, re.IGNORECASE):
             return True
 
     return False
+
+
+def extract_pdf_text(pdf_bytes):
+    pdf_document = pymupdf.open(
+        stream=pdf_bytes,
+        filetype="pdf"
+    )
+
+    resume_text = ""
+
+    for page in pdf_document:
+        page_text = page.get_text()
+
+        if not page_text.strip():
+            pix = page.get_pixmap(
+                dpi=200,
+                alpha=False
+            )
+
+            image_bytes = pix.tobytes("png")
+
+            ocr_result, _ = ocr_engine(image_bytes)
+
+            if ocr_result:
+                page_text = "\n".join(
+                    line[1] for line in ocr_result
+                )
+
+        resume_text += page_text + "\n"
+
+    pdf_document.close()
+
+    return resume_text
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -78,16 +117,17 @@ def home():
     matched = []
     missing = []
     suggestions = []
-    error = ""
+    error = None
     resume_text = ""
     job_text = ""
 
     if request.method == "POST":
 
-        resume_text = request.form.get("resume", "")
-        job_text = request.form.get("job", "")
+        resume_text = request.form.get("resume_text", "")
+        job_text = request.form.get("job_text", "")
 
         resume_file = request.files.get("resume_file")
+
         if resume_file and resume_file.filename:
 
             if not resume_file.filename.lower().endswith(".pdf"):
@@ -95,24 +135,15 @@ def home():
 
             else:
                 try:
-                    pdf_reader = PdfReader(BytesIO(resume_file.read()))
+                    pdf_bytes = resume_file.read()
 
-                    resume_text = ""
-
-                    for page in pdf_reader.pages:
-                        page_text = page.extract_text()
-
-                        if page_text:
-                            resume_text += page_text + "\n"
+                    resume_text = extract_pdf_text(pdf_bytes)
 
                     if not resume_text.strip():
-                        error = "No readable text found in PDF. Please paste resume text."
+                        error = "Could not extract text from PDF."
 
                 except Exception as e:
                     error = f"Unable to read PDF: {str(e)}"
-
-                except Exception:
-                    error = "Unable to read PDF. Please upload a valid text-based PDF."
 
         if not error:
 
