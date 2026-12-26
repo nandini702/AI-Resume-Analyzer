@@ -1,5 +1,5 @@
-
 Flask
 gunicorn
 PyMuPDF
-rapidocr_onnxruntime
+pytesseract
+Pillow
