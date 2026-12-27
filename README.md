@@ -38,3 +38,10 @@ The purpose of this project is to help job seekers understand how closely their 
 
 ## Author
 Nandini Sharma
+## Screenshots
+
+### Homepage
+![Homepage](screenshots/homepage.png)
+
+### Analysis Results
+![Analysis Results](screenshots/result.png)
